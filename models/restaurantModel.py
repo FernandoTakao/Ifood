@@ -1,20 +1,28 @@
 from database import get_connection
 
 
-def listar_restaurantes(nome):
+def listar_restaurantes(nome, pagina, itens_por_pagina):
     conexao = get_connection()
     cursor = conexao.cursor(dictionary=True)
-    query = """
-        SELECT id, nome, descricao, categoria, imagem
-        FROM restaurantes
-        WHERE nome LIKE %s
-        ORDER BY nome
-    """
-    cursor.execute(query, (f"%{nome}%",))
-    restaurantes = cursor.fetchall()
-    cursor.close()
-    conexao.close()
-    return restaurantes
+    filtro = f"%{nome}%"
+    offset = (pagina - 1) * itens_por_pagina
+    try:
+        cursor.execute(
+            "SELECT COUNT(*) AS total FROM restaurantes WHERE nome LIKE %s",
+            (filtro,),
+        )
+        total = cursor.fetchone()["total"]
+        query = """
+            SELECT id, nome, descricao, categoria, imagem
+            FROM restaurantes
+            WHERE nome LIKE %s
+            ORDER BY nome
+            LIMIT %s OFFSET %s
+        """
+        cursor.execute(query, (filtro, itens_por_pagina, offset))
+        return cursor.fetchall(), total
+    finally:
+        cursor.close()
 
 
 def buscar_restaurante_por_id(id_restaurante):
@@ -25,8 +33,8 @@ def buscar_restaurante_por_id(id_restaurante):
         FROM restaurantes
         WHERE id = %s
     """
-    cursor.execute(query, (id_restaurante,))
-    restaurante = cursor.fetchone()
-    cursor.close()
-    conexao.close()
-    return restaurante
+    try:
+        cursor.execute(query, (id_restaurante,))
+        return cursor.fetchone()
+    finally:
+        cursor.close()

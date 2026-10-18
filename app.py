@@ -6,9 +6,11 @@ from controllers.restaurantController import (
     buscar_restaurante_por_id_controller,
 )
 from controllers.alimentoController import buscar_alimentos_controller
+from database import init_app
 
 app = Flask(__name__)
 app.json.ensure_ascii = False
+init_app(app)
 
 
 @app.route("/")

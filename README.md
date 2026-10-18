@@ -56,8 +56,10 @@ API simples em Flask para consultar restaurantes e seus alimentos, utilizando My
 - `GET /restaurantes/<id>/alimentos` — lista os alimentos de um restaurante
 - `GET /alimentos/<nome>` — busca alimentos pelo nome
 
-As rotas retornam todos os resultados correspondentes, sem parâmetros de query string. As buscas por nome são feitas pelo segmento `<nome>` da URL.
-A interface divide os resultados localmente em páginas de 6 cards, sem enviar `page` ou `limit` para a API.
+As rotas de listagem aceitam os parâmetros de query string `page` (padrão: 1) e
+`per_page` (padrão: 6; máximo: 100). As buscas por nome são feitas pelo segmento
+`<nome>` da URL. A resposta inclui `total`, `page`, `per_page` e `total_pages`, e
+o banco retorna apenas os registros da página solicitada.
 
 Exemplo:
 

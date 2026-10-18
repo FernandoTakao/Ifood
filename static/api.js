@@ -14,6 +14,11 @@ const ENDPOINTS = {
   alimentosPorNome: (nome) => `${API_URL}/alimentos/${encodeURIComponent(nome)}`,
 };
 
+function comPaginacao(url, pagina, itensPorPagina) {
+  const parametros = new URLSearchParams({ page: pagina, per_page: itensPorPagina });
+  return `${url}?${parametros}`;
+}
+
 // ---------------------------------------------------------------------
 // Erro padronizado para a interface
 // tipo: "config" | "rede" | "http" | "json"
@@ -54,13 +59,13 @@ async function requisicao(url) {
 // ---------------------------------------------------------------------
 
 // Lista todos os restaurantes
-function listarRestaurantes() {
-  return requisicao(ENDPOINTS.restaurantes);
+function listarRestaurantes(pagina, itensPorPagina) {
+  return requisicao(comPaginacao(ENDPOINTS.restaurantes, pagina, itensPorPagina));
 }
 
 // Busca restaurantes por termo
-function buscarRestaurantes(termo) {
-  return requisicao(ENDPOINTS.restaurantesPorNome(termo));
+function buscarRestaurantes(termo, pagina, itensPorPagina) {
+  return requisicao(comPaginacao(ENDPOINTS.restaurantesPorNome(termo), pagina, itensPorPagina));
 }
 
 function obterRestaurante(idRestaurante) {
@@ -68,11 +73,11 @@ function obterRestaurante(idRestaurante) {
 }
 
 // Lista todos os produtos (cardápio) de um restaurante
-function listarProdutosDoRestaurante(idRestaurante) {
-  return requisicao(ENDPOINTS.produtosDoRestaurante(idRestaurante));
+function listarProdutosDoRestaurante(idRestaurante, pagina, itensPorPagina) {
+  return requisicao(comPaginacao(ENDPOINTS.produtosDoRestaurante(idRestaurante), pagina, itensPorPagina));
 }
 
 // Busca produtos por termo
-function buscarProdutos(termo) {
-  return requisicao(ENDPOINTS.alimentosPorNome(termo));
+function buscarProdutos(termo, pagina, itensPorPagina) {
+  return requisicao(comPaginacao(ENDPOINTS.alimentosPorNome(termo), pagina, itensPorPagina));
 }

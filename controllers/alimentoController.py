@@ -1,12 +1,18 @@
 from flask import jsonify
 
 from models.alimentoModel import buscar_alimentos
+from controllers.pagination import metadados_paginacao, obter_paginacao
 
 
 def buscar_alimentos_controller(nome):
-    alimentos = buscar_alimentos(nome)
+    try:
+        pagina, itens_por_pagina = obter_paginacao()
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    alimentos, total = buscar_alimentos(nome, pagina, itens_por_pagina)
 
     return jsonify({
-        "total": len(alimentos),
+        **metadados_paginacao(total, pagina, itens_por_pagina),
         "alimentos": alimentos
     })

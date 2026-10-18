@@ -5,8 +5,8 @@
 const $ = (id) => document.getElementById(id);
 
 const ITENS_POR_PAGINA = 6;
-const estadoRest = { modo: "todos", termo: "", pagina: 1, itens: [] };
-const estadoProd = { modo: null, termo: "", restaurante: null, pagina: 1, itens: [] };
+const estadoRest = { modo: "todos", termo: "", pagina: 1, itens: [], totalPaginas: 0 };
+const estadoProd = { modo: null, termo: "", restaurante: null, pagina: 1, itens: [], totalPaginas: 0 };
 
 /* ---------- Utilidades de DOM ---------- */
 function el(tag, classe, texto) {
@@ -61,9 +61,8 @@ function criarCard(item, textoBotao, aoClicar) {
   return card;
 }
 
-function renderizarPaginacao(nav, pagina, totalItens, aoMudar) {
+function renderizarPaginacao(nav, pagina, totalPaginas, aoMudar) {
   nav.replaceChildren();
-  const totalPaginas = Math.ceil(totalItens / ITENS_POR_PAGINA);
   if (totalPaginas <= 1) return;
 
   const anterior = el("button", "btn btn-secundario", "Anterior");
@@ -76,22 +75,16 @@ function renderizarPaginacao(nav, pagina, totalItens, aoMudar) {
   nav.append(anterior, el("span", "pagina-atual", `Página ${pagina} de ${totalPaginas}`), proxima);
 }
 
-function itensDaPagina(itens, pagina) {
-  const inicio = (pagina - 1) * ITENS_POR_PAGINA;
-  return itens.slice(inicio, inicio + ITENS_POR_PAGINA);
-}
-
 function exibirRestaurantes() {
   const lista = $("lista-restaurantes");
   const nav = $("paginacao-restaurantes");
   lista.replaceChildren();
   const grade = el("div", "grade");
-  itensDaPagina(estadoRest.itens, estadoRest.pagina)
-    .forEach((item) => grade.append(criarCard(item, "Ver cardápio", abrirCardapio)));
+  estadoRest.itens.forEach((item) => grade.append(criarCard(item, "Ver cardápio", abrirCardapio)));
   lista.append(grade);
-  renderizarPaginacao(nav, estadoRest.pagina, estadoRest.itens.length, (pagina) => {
+  renderizarPaginacao(nav, estadoRest.pagina, estadoRest.totalPaginas, (pagina) => {
     estadoRest.pagina = pagina;
-    exibirRestaurantes();
+    carregarRestaurantes();
   });
 }
 
@@ -100,12 +93,11 @@ function exibirProdutos() {
   const nav = $("paginacao-produtos");
   lista.replaceChildren();
   const grade = el("div", "grade");
-  itensDaPagina(estadoProd.itens, estadoProd.pagina)
-    .forEach((item) => grade.append(criarCard(item)));
+  estadoProd.itens.forEach((item) => grade.append(criarCard(item)));
   lista.append(grade);
-  renderizarPaginacao(nav, estadoProd.pagina, estadoProd.itens.length, (pagina) => {
+  renderizarPaginacao(nav, estadoProd.pagina, estadoProd.totalPaginas, (pagina) => {
     estadoProd.pagina = pagina;
-    exibirProdutos();
+    carregarProdutos();
   });
 }
 
@@ -116,11 +108,12 @@ async function carregarRestaurantes() {
   mostrarEstado(lista, "carregando", "Carregando restaurantes...");
   try {
     const dados = estadoRest.modo === "busca"
-      ? await buscarRestaurantes(estadoRest.termo)
-      : await listarRestaurantes();
+      ? await buscarRestaurantes(estadoRest.termo, estadoRest.pagina, ITENS_POR_PAGINA)
+      : await listarRestaurantes(estadoRest.pagina, ITENS_POR_PAGINA);
     const itens = dados.restaurantes;
     if (!itens.length) return mostrarEstado(lista, "vazio", "Nenhum restaurante encontrado.");
     estadoRest.itens = itens;
+    estadoRest.totalPaginas = dados.total_pages;
     exibirRestaurantes();
   } catch (erro) {
     mostrarEstado(lista, "erro", erro.message || "Ocorreu um erro inesperado.");
@@ -161,11 +154,12 @@ async function carregarProdutos() {
   mostrarEstado(lista, "carregando", "Carregando produtos...");
   try {
     const dados = estadoProd.modo === "cardapio"
-      ? await listarProdutosDoRestaurante(estadoProd.restaurante.id)
-      : await buscarProdutos(estadoProd.termo);
+      ? await listarProdutosDoRestaurante(estadoProd.restaurante.id, estadoProd.pagina, ITENS_POR_PAGINA)
+      : await buscarProdutos(estadoProd.termo, estadoProd.pagina, ITENS_POR_PAGINA);
     const itens = dados.alimentos;
     if (!itens.length) return mostrarEstado(lista, "vazio", "Nenhum produto encontrado.");
     estadoProd.itens = itens;
+    estadoProd.totalPaginas = dados.total_pages;
     exibirProdutos();
   } catch (erro) {
     mostrarEstado(lista, "erro", erro.message || "Ocorreu um erro inesperado.");
