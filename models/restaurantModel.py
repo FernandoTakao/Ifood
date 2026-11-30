@@ -1,40 +1,76 @@
-from database import get_connection
+from flask import jsonify, request
+
+from models.alimentoModel import (
+    buscar_alimento_por_id,
+    criar_alimento,
+    listar_alimentos_por_restaurante,
+)
+from models.restaurantModel import (
+    buscar_restaurante_por_id,
+    criar_restaurante,
+    listar_restaurantes,
+)
+from controllers.pagination import metadados_paginacao, obter_paginacao
+from controllers.validacao import ler_json, validar_alimento, validar_restaurante
 
 
-def listar_restaurantes(nome, pagina, itens_por_pagina):
-    conexao = get_connection()
-    cursor = conexao.cursor(dictionary=True)
-    filtro = f"%{nome}%"
-    offset = (pagina - 1) * itens_por_pagina
+def buscar_restaurante():
+    nome = request.args.get("nome", "").strip()
     try:
-        cursor.execute(
-            "SELECT COUNT(*) AS total FROM restaurantes WHERE nome LIKE %s",
-            (filtro,),
-        )
-        total = cursor.fetchone()["total"]
-        query = """
-            SELECT id, nome, descricao, categoria, imagem
-            FROM restaurantes
-            WHERE nome LIKE %s
-            ORDER BY nome
-            LIMIT %s OFFSET %s
-        """
-        cursor.execute(query, (filtro, itens_por_pagina, offset))
-        return cursor.fetchall(), total
-    finally:
-        cursor.close()
+        pagina, itens_por_pagina = obter_paginacao()
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    restaurantes, total = listar_restaurantes(nome, pagina, itens_por_pagina)
+
+    return jsonify({
+        **metadados_paginacao(total, pagina, itens_por_pagina),
+        "restaurantes": restaurantes,
+    })
 
 
-def buscar_restaurante_por_id(id_restaurante):
-    conexao = get_connection()
-    cursor = conexao.cursor(dictionary=True)
-    query = """
-        SELECT id, nome, descricao, categoria, imagem
-        FROM restaurantes
-        WHERE id = %s
-    """
+def buscar_restaurante_por_id_controller(id_restaurante):
+    restaurante = buscar_restaurante_por_id(id_restaurante)
+    if not restaurante:
+        return jsonify({"erro": "Restaurante não encontrado"}), 404
+
+    return jsonify(restaurante)
+
+
+def buscar_alimentos_do_restaurante(id_restaurante):
+    restaurante = buscar_restaurante_por_id(id_restaurante)
+    if not restaurante:
+        return jsonify({"erro": "Restaurante não encontrado"}), 404
+
     try:
-        cursor.execute(query, (id_restaurante,))
-        return cursor.fetchone()
-    finally:
-        cursor.close()
+        pagina, itens_por_pagina = obter_paginacao()
+    except ValueError as erro:
+        return jsonify({"erro": str(erro)}), 400
+
+    alimentos, total = listar_alimentos_por_restaurante(
+        id_restaurante, pagina, itens_por_pagina
+    )
+
+    return jsonify({
+        **metadados_paginacao(total, pagina, itens_por_pagina),
+        "alimentos": alimentos,
+    })
+
+
+def cadastrar_restaurante():
+    dados = validar_restaurante(ler_json())
+    id_restaurante = criar_restaurante(
+        dados["nome"], dados["descricao"], dados["categoria"], dados["imagem"]
+    )
+    return jsonify(buscar_restaurante_por_id(id_restaurante)), 201
+
+
+def cadastrar_alimento(id_restaurante):
+    if not buscar_restaurante_por_id(id_restaurante):
+        return jsonify({"erro": "Restaurante não encontrado"}), 404
+
+    dados = validar_alimento(ler_json())
+    id_alimento = criar_alimento(
+        id_restaurante, dados["nome"], dados["descricao"], dados["preco"], dados["imagem"]
+    )
+    return jsonify(buscar_alimento_por_id(id_alimento)), 201
