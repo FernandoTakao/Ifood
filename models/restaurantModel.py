@@ -38,3 +38,18 @@ def buscar_restaurante_por_id(id_restaurante):
         return cursor.fetchone()
     finally:
         cursor.close()
+
+
+def criar_restaurante(nome, descricao, categoria, imagem):
+    conexao = get_connection()
+    cursor = conexao.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO restaurantes (nome, descricao, categoria, imagem) "
+            "VALUES (%s, %s, %s, %s)",
+            (nome, descricao, categoria, imagem),
+        )
+        conexao.commit()
+        return cursor.lastrowid
+    finally:
+        cursor.close()
