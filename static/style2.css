@@ -72,3 +72,17 @@ h2 { font-size: 1.35rem; font-weight: 700; margin: 0 0 1rem; }
 
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.5s; } }
 @media (max-width: 520px) { .paginacao { gap: 0.5rem; } .btn { padding: 0.65rem 0.9rem; } }
+
+/* Login e formulários */
+.area-usuario { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin-top: 1rem; }
+.area-usuario .ola { font-weight: 600; }
+.titulo-secao { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.titulo-secao h2 { margin: 0; }
+.dialogo { border: 1px solid var(--borda); border-radius: 12px; padding: 1.5rem; width: min(440px, 92vw); }
+.dialogo::backdrop { background: rgba(0, 0, 0, 0.45); }
+.formulario h2 { margin-bottom: 1rem; }
+.formulario label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.9rem; }
+.formulario input { display: block; width: 100%; margin-top: 0.3rem; padding: 0.65rem 0.9rem; border: 1px solid var(--borda); border-radius: 8px; font: inherit; }
+.formulario input:focus { outline: 2px solid var(--primaria); outline-offset: 1px; }
+.formulario .acoes { display: flex; justify-content: flex-end; gap: 0.6rem; }
+.msg-erro { color: var(--erro); font-size: 0.9rem; min-height: 1.2em; margin: 0 0 0.5rem; }
