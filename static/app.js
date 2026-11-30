@@ -134,6 +134,7 @@ async function abrirCardapio(restaurante) {
       pagina: 1,
       nomeRestaurante: restauranteCompleto.nome,
     });
+    atualizarTela();
   } catch (erro) {
     mostrarEstado(perfil, "erro", erro.message || "Ocorreu um erro inesperado.");
     return;
