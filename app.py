@@ -1,13 +1,14 @@
 import os
+from datetime import timedelta
 
 from flask import Flask, jsonify, send_from_directory
+from flask_jwt_extended import JWTManager, get_jwt_identity, jwt_required
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from mysql.connector import Error as ErroMySQL
 
 import config
 from controllers.alimentoController import buscar_alimentos_controller
-from controllers.auth import verificar_token
 from controllers.authController import (
     fazer_login,
 )
@@ -26,10 +27,24 @@ app = Flask(__name__)
 app.json.ensure_ascii = False
 app.config.update(
     SECRET_KEY=config.SECRET_KEY,
+    JWT_SECRET_KEY=config.SECRET_KEY,
+    JWT_ACCESS_TOKEN_EXPIRES=timedelta(hours=1),
     MAX_CONTENT_LENGTH=1024 * 1024,    # corpo da requisição de no máximo 1 MB
 )
 init_app(app)
+jwt = JWTManager(app)
 limiter = Limiter(get_remote_address, app=app, default_limits=["100 per minute"], storage_uri="memory://")
+
+
+@jwt.unauthorized_loader
+@jwt.invalid_token_loader
+def token_invalido(_erro):
+    return jsonify({"erro": "Token inválido, expirado ou ausente."}), 401
+
+
+@jwt.expired_token_loader
+def token_expirado(_cabecalho, _dados):
+    return jsonify({"erro": "Token inválido, expirado ou ausente."}), 401
 
 
 @app.after_request
@@ -83,11 +98,9 @@ def pagina_inicial():
 # ---------- usuários e login ----------
 
 @app.route("/restaurantes/atual", methods=["GET"])
+@jwt_required()
 def restaurantes_atual():
-    restaurante = verificar_token()
-    if not restaurante:
-        return jsonify({"erro": "Token inválido, expirado ou ausente."}), 401
-    dados = buscar_restaurante_por_id(restaurante["restaurante_id"])
+    dados = buscar_restaurante_por_id(get_jwt_identity())
     if not dados:
         return jsonify({"erro": "Restaurante não encontrado."}), 401
     return jsonify({"logado": True, "id": dados["id"], "nome": dados["nome"]})
@@ -125,11 +138,9 @@ def alimentos_do_restaurante(id_restaurante):
 
 
 @app.route("/restaurantes/<int:id_restaurante>/alimentos", methods=["POST"])
+@jwt_required()
 def alimentos_criar(id_restaurante):
-    restaurante = verificar_token()
-    if not restaurante:
-        return jsonify({"erro": "Token inválido, expirado ou ausente."}), 401
-    if restaurante["restaurante_id"] != id_restaurante:
+    if get_jwt_identity() != str(id_restaurante):
         return jsonify({"erro": "Você só pode cadastrar alimentos no seu restaurante."}), 403
     return cadastrar_alimento(id_restaurante)
 
