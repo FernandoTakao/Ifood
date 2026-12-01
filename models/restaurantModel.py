@@ -38,3 +38,27 @@ def buscar_restaurante_por_id(id_restaurante):
         return cursor.fetchone()
     finally:
         cursor.close()
+
+
+def buscar_restaurante_por_email(email):
+    cursor = get_connection().cursor(dictionary=True)
+    try:
+        cursor.execute("SELECT id, nome, senha_hash FROM restaurantes WHERE email = %s", (email,))
+        return cursor.fetchone()
+    finally:
+        cursor.close()
+
+
+def criar_restaurante(nome, descricao, categoria, imagem, email, senha_hash):
+    conexao = get_connection()
+    cursor = conexao.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO restaurantes (nome, descricao, categoria, imagem, email, senha_hash) "
+            "VALUES (%s, %s, %s, %s, %s, %s)",
+            (nome, descricao, categoria, imagem, email, senha_hash),
+        )
+        conexao.commit()
+        return cursor.lastrowid
+    finally:
+        cursor.close()

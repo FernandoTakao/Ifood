@@ -47,3 +47,32 @@ def listar_alimentos_por_restaurante(id_restaurante, pagina, itens_por_pagina):
         return cursor.fetchall(), total
     finally:
         cursor.close()
+
+
+def criar_alimento(restaurante_id, nome, descricao, preco, imagem):
+    conexao = get_connection()
+    cursor = conexao.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO alimentos (restaurante_id, nome, descricao, preco, imagem) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (restaurante_id, nome, descricao, preco, imagem),
+        )
+        conexao.commit()
+        return cursor.lastrowid
+    finally:
+        cursor.close()
+
+
+def buscar_alimento_por_id(id_alimento):
+    conexao = get_connection()
+    cursor = conexao.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            "SELECT id, restaurante_id, nome, descricao, preco, imagem "
+            "FROM alimentos WHERE id = %s",
+            (id_alimento,),
+        )
+        return cursor.fetchone()
+    finally:
+        cursor.close()

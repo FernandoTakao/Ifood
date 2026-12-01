@@ -5,6 +5,8 @@ USE ifood;
 CREATE TABLE restaurantes (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(150) NOT NULL,
+    email VARCHAR(150) UNIQUE,
+    senha_hash VARCHAR(255),
     descricao TEXT,
     categoria VARCHAR(100),
     imagem VARCHAR(500)

@@ -14,6 +14,7 @@
     <div class="container">
       <h1>IFOOD API</h1>
       <p>Interface para consulta da API de restaurantes e cardápios</p>
+      <div id="area-usuario" class="area-usuario"></div>
     </div>
   </header>
 
@@ -27,14 +28,20 @@
 
     <!-- Restaurantes -->
     <section>
-      <h2>Restaurantes</h2>
+      <div class="titulo-secao">
+        <h2>Restaurantes</h2>
+      </div>
       <div id="lista-restaurantes" class="estado-wrap"></div>
       <nav id="paginacao-restaurantes" class="paginacao" aria-label="Paginação de restaurantes"></nav>
     </section>
 
     <!-- Cardápio / produtos -->
     <section id="secao-produtos">
-      <h2 id="titulo-produtos">Produtos</h2>
+      <div class="titulo-secao">
+        <h2 id="titulo-produtos">Produtos</h2>
+        <button type="button" id="btn-novo-produto" class="btn btn-primario" hidden>Cadastrar alimento</button>
+      </div>
+      <p id="mensagem-produto" role="status"></p>
       <div id="perfil-restaurante"></div>
       <form id="form-produtos" class="busca busca-produtos">
         <input id="busca-produtos" type="search" placeholder="Buscar produtos por nome" aria-label="Buscar produtos">
@@ -46,7 +53,77 @@
 
   </main>
 
+  <dialog id="dialogo-login" class="dialogo" aria-labelledby="dialogo-login-titulo">
+    <form id="form-login" class="formulario">
+      <h2 id="dialogo-login-titulo">Entrar</h2>
+      <label>E-mail
+        <input name="email" type="email" required autocomplete="email">
+      </label>
+      <label>Senha
+        <input name="senha" type="password" required autocomplete="current-password">
+      </label>
+      <p class="msg-erro" role="alert"></p>
+      <div class="acoes">
+        <button type="button" class="btn btn-secundario" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-primario">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-cadastro" class="dialogo" aria-labelledby="dialogo-cadastro-titulo">
+    <form id="form-cadastro" class="formulario">
+      <h2 id="dialogo-cadastro-titulo">Cadastrar restaurante</h2>
+      <label>Nome do restaurante
+        <input name="nome" type="text" required minlength="2" maxlength="150" autocomplete="organization">
+      </label>
+      <label>E-mail
+        <input name="email" type="email" required maxlength="150" autocomplete="email">
+      </label>
+      <label>Senha (mínimo 8 caracteres)
+        <input name="senha" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
+      </label>
+      <label>Categoria
+        <input name="categoria" type="text" maxlength="100">
+      </label>
+      <label>Descrição
+        <input name="descricao" type="text" maxlength="1000">
+      </label>
+      <label>Link da imagem (http ou https)
+        <input name="imagem" type="url" maxlength="500">
+      </label>
+      <p class="msg-erro" role="alert"></p>
+      <div class="acoes">
+        <button type="button" class="btn btn-secundario" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-primario">Criar conta</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogo-produto" class="dialogo" aria-labelledby="dialogo-produto-titulo">
+    <form id="form-produto" class="formulario">
+      <h2 id="dialogo-produto-titulo">Cadastrar alimento</h2>
+      <label>Nome
+        <input name="nome" type="text" required minlength="2" maxlength="150">
+      </label>
+      <label>Preço (R$)
+        <input name="preco" type="number" required min="0.01" step="0.01">
+      </label>
+      <label>Descrição
+        <input name="descricao" type="text" maxlength="1000">
+      </label>
+      <label>Link da imagem (http ou https)
+        <input name="imagem" type="url" maxlength="500">
+      </label>
+      <p class="msg-erro" role="alert"></p>
+      <div class="acoes">
+        <button type="button" class="btn btn-secundario" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-primario">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="/static/api.js"></script>
   <script src="/static/app.js"></script>
+  <script src="/static/usuario.js"></script>
 </body>
 </html>

@@ -8,24 +8,14 @@ MAX_ITENS_POR_PAGINA = 100
 
 
 def obter_paginacao():
-    pagina_param = request.args.get("page", "1")
-    itens_por_pagina_param = request.args.get(
-        "per_page", str(ITENS_POR_PAGINA_PADRAO)
-    )
-
     try:
-        pagina = int(pagina_param)
-    except (TypeError, ValueError):
-        raise ValueError(
-            "O parâmetro 'page' deve ser um número inteiro maior que zero."
-        ) from None
-
+        pagina = int(request.args.get("page", "1"))
+    except ValueError:
+        pagina = 0
     try:
-        itens_por_pagina = int(itens_por_pagina_param)
-    except (TypeError, ValueError):
-        raise ValueError(
-            f"O parâmetro 'per_page' deve ser um número inteiro entre 1 e {MAX_ITENS_POR_PAGINA}."
-        ) from None
+        itens_por_pagina = int(request.args.get("per_page", str(ITENS_POR_PAGINA_PADRAO)))
+    except ValueError:
+        itens_por_pagina = 0
 
     if pagina < 1:
         raise ValueError("O parâmetro 'page' deve ser um número inteiro maior que zero.")

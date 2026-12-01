@@ -1,4 +1,19 @@
 services:
+  app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: ifood_user
+      DB_PASSWORD: ifood_password
+      DB_NAME: ifood
+      SECRET_KEY: ${SECRET_KEY:-}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   mysql:
     image: mysql:8.4
     container_name: ifood-mysql
@@ -12,6 +27,12 @@ services:
 
     ports:
       - "3306:3306"
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
     volumes:
       - mysql_data:/var/lib/mysql
