@@ -51,11 +51,7 @@ Com Python 3 instalado, inicie somente o banco com `docker compose up -d mysql`.
 
    No Windows: `.venv\Scripts\activate`
 
-<<<<<<< HEAD
 2. Instale as dependências:
-=======
-3. Instale as dependências:
->>>>>>> origin/main
 
    ```bash
    pip install -r requirements.txt
