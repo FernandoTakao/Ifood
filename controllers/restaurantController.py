@@ -1,4 +1,6 @@
 from flask import jsonify, request
+import bcrypt
+from mysql.connector import IntegrityError
 
 from models.alimentoModel import (
     buscar_alimento_por_id,
@@ -59,9 +61,13 @@ def buscar_alimentos_do_restaurante(id_restaurante):
 
 def cadastrar_restaurante():
     dados = validar_restaurante(ler_json())
-    id_restaurante = criar_restaurante(
-        dados["nome"], dados["descricao"], dados["categoria"], dados["imagem"]
-    )
+    try:
+        id_restaurante = criar_restaurante(
+            dados["nome"], dados["descricao"], dados["categoria"], dados["imagem"],
+            dados["email"], bcrypt.hashpw(dados["senha"].encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+        )
+    except IntegrityError:
+        return jsonify({"erro": "Este e-mail já está cadastrado."}), 409
     return jsonify(buscar_restaurante_por_id(id_restaurante)), 201
 
 

@@ -37,14 +37,11 @@ function criarCard(item, textoBotao, aoClicar) {
     card.append(imagem);
   }
 
-  const topo = el("div", "card-topo");
-  if (item.id !== undefined) topo.append(el("span", "badge", `ID ${item.id}`));
-  card.append(topo);
   card.append(el("h3", "", item.nome || "Item sem nome"));
 
   const dl = el("dl", "campos");
   Object.entries(item).forEach(([chave, valor]) => {
-    if (chave === "id" || chave === "nome" || chave === "imagem" || valor === null || valor === "") return;
+    if (chave === "id" || chave === "restaurante_id" || chave === "nome" || chave === "imagem" || valor === null || valor === "") return;
     const texto = chave === "preco"
       ? Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
       : String(valor);
@@ -122,6 +119,7 @@ async function carregarRestaurantes() {
 
 /* ---------- Produtos ---------- */
 async function abrirCardapio(restaurante) {
+  $("mensagem-produto").textContent = "";
   const perfil = $("perfil-restaurante");
   perfil.replaceChildren();
   try {
@@ -183,9 +181,11 @@ $("btn-listar").addEventListener("click", () => {
 
 $("form-produtos").addEventListener("submit", (e) => {
   e.preventDefault();
+  $("mensagem-produto").textContent = "";
   const termo = $("busca-produtos").value.trim();
   if (!termo) return mostrarEstado($("lista-produtos"), "inicial", "Digite um termo para buscar produtos.");
   Object.assign(estadoProd, { modo: "busca", termo, restaurante: null, pagina: 1 });
+  atualizarTela();
   carregarProdutos();
 });
 

@@ -12,10 +12,8 @@ const ENDPOINTS = {
   restaurante: (idRestaurante) => `${API_URL}/restaurantes/${idRestaurante}`,
   produtosDoRestaurante: (idRestaurante) => `${API_URL}/restaurantes/${idRestaurante}/alimentos`,
   alimentos: `${API_URL}/alimentos`,
-  usuarios: `${API_URL}/usuarios`,
-  usuarioAtual: `${API_URL}/usuarios/atual`,
+  usuarioAtual: `${API_URL}/restaurantes/atual`,
   login: `${API_URL}/login`,
-  logout: `${API_URL}/logout`,
 };
 
 function comPaginacao(url, pagina, itensPorPagina, extras = {}) {
@@ -38,6 +36,8 @@ class ApiError extends Error {
 // Função base: chama a URL e trata erros
 async function requisicao(url, metodo = "GET", corpo = null) {
   const opcoes = { method: metodo, headers: { Accept: "application/json" }, credentials: "same-origin" };
+  const token = sessionStorage.getItem("token");
+  if (token) opcoes.headers.Authorization = `Bearer ${token}`;
   if (corpo) {
     opcoes.headers["Content-Type"] = "application/json";
     opcoes.body = JSON.stringify(corpo);
@@ -94,16 +94,13 @@ function buscarProdutos(termo, pagina, itensPorPagina) {
 // ---------------------------------------------------------------------
 // Usuário e login
 // ---------------------------------------------------------------------
-function cadastrarUsuario(dados) {
-  return requisicao(ENDPOINTS.usuarios, "POST", dados);
-}
-
-function entrar(dados) {
-  return requisicao(ENDPOINTS.login, "POST", dados);
+async function entrar(dados) {
+  const resposta = await requisicao(ENDPOINTS.login, "POST", dados);
+  sessionStorage.setItem("token", resposta.token);
 }
 
 function sair() {
-  return requisicao(ENDPOINTS.logout, "POST", {});
+  sessionStorage.removeItem("token");
 }
 
 function obterUsuarioAtual() {

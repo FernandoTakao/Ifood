@@ -30,7 +30,6 @@
     <section>
       <div class="titulo-secao">
         <h2>Restaurantes</h2>
-        <button type="button" id="btn-novo-restaurante" class="btn btn-primario" hidden>Novo restaurante</button>
       </div>
       <div id="lista-restaurantes" class="estado-wrap"></div>
       <nav id="paginacao-restaurantes" class="paginacao" aria-label="Paginação de restaurantes"></nav>
@@ -40,8 +39,9 @@
     <section id="secao-produtos">
       <div class="titulo-secao">
         <h2 id="titulo-produtos">Produtos</h2>
-        <button type="button" id="btn-novo-produto" class="btn btn-primario" hidden>Novo produto</button>
+        <button type="button" id="btn-novo-produto" class="btn btn-primario" hidden>Cadastrar alimento</button>
       </div>
+      <p id="mensagem-produto" role="status"></p>
       <div id="perfil-restaurante"></div>
       <form id="form-produtos" class="busca busca-produtos">
         <input id="busca-produtos" type="search" placeholder="Buscar produtos por nome" aria-label="Buscar produtos">
@@ -72,29 +72,15 @@
 
   <dialog id="dialogo-cadastro" class="dialogo" aria-labelledby="dialogo-cadastro-titulo">
     <form id="form-cadastro" class="formulario">
-      <h2 id="dialogo-cadastro-titulo">Criar conta</h2>
-      <label>Nome
-        <input name="nome" type="text" required minlength="2" maxlength="100" autocomplete="name">
+      <h2 id="dialogo-cadastro-titulo">Cadastrar restaurante</h2>
+      <label>Nome do restaurante
+        <input name="nome" type="text" required minlength="2" maxlength="150" autocomplete="organization">
       </label>
       <label>E-mail
         <input name="email" type="email" required maxlength="150" autocomplete="email">
       </label>
       <label>Senha (mínimo 8 caracteres)
         <input name="senha" type="password" required minlength="8" maxlength="128" autocomplete="new-password">
-      </label>
-      <p class="msg-erro" role="alert"></p>
-      <div class="acoes">
-        <button type="button" class="btn btn-secundario" data-fechar>Cancelar</button>
-        <button type="submit" class="btn btn-primario">Criar conta</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="dialogo-restaurante" class="dialogo" aria-labelledby="dialogo-restaurante-titulo">
-    <form id="form-restaurante" class="formulario">
-      <h2 id="dialogo-restaurante-titulo">Novo restaurante</h2>
-      <label>Nome
-        <input name="nome" type="text" required minlength="2" maxlength="150">
       </label>
       <label>Categoria
         <input name="categoria" type="text" maxlength="100">
@@ -108,14 +94,14 @@
       <p class="msg-erro" role="alert"></p>
       <div class="acoes">
         <button type="button" class="btn btn-secundario" data-fechar>Cancelar</button>
-        <button type="submit" class="btn btn-primario">Salvar</button>
+        <button type="submit" class="btn btn-primario">Criar conta</button>
       </div>
     </form>
   </dialog>
 
   <dialog id="dialogo-produto" class="dialogo" aria-labelledby="dialogo-produto-titulo">
     <form id="form-produto" class="formulario">
-      <h2 id="dialogo-produto-titulo">Novo produto neste restaurante</h2>
+      <h2 id="dialogo-produto-titulo">Cadastrar alimento</h2>
       <label>Nome
         <input name="nome" type="text" required minlength="2" maxlength="150">
       </label>
