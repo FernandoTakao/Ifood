@@ -82,7 +82,6 @@ docker-compose.yml      aplicação e MySQL
 config.py               chave secreta e dados do banco
 database.py             conexão com o MySQL
 controllers/            recebem a requisição, validam e respondem
-  auth.py               verificação do token JWT
   authController.py     login
   validacao.py          regras de validação dos campos
   restaurantController.py, alimentoController.py, pagination.py
@@ -120,7 +119,7 @@ Exemplo de erro de validação:
 - Todas as consultas SQL usam parâmetros (`%s`), o que evita SQL injection.
 - O cadastro de alimentos verifica o JWT (resposta `401`) e o ID do restaurante no token deve corresponder ao da rota (`403` em caso de divergência). O cadastro de restaurante é público para permitir a criação da conta.
 - O login retorna um JWT assinado, válido por uma hora. Envie-o nas rotas protegidas com `Authorization: Bearer <token>`.
-- O token contém o ID do restaurante e o horário de expiração; o nome é consultado no banco.
+- O token usa o ID do restaurante como identidade e contém o horário de expiração e outros campos criados pelo Flask-JWT-Extended; o nome é consultado no banco.
 - A interface guarda o token em `sessionStorage` e o apaga ao sair. Sair não invalida cópias do token, que continuam válidas até expirar.
 - O Flask-Limiter limita cada endereço IP a 100 requisições por minuto, com limites de 5 tentativas de login e 10 cadastros por minuto. Os contadores ficam na memória e são reiniciados junto com o servidor; essa configuração é para uma única instância.
 - As rotas de escrita só aceitam JSON, e o tamanho da requisição é limitado a 1 MB.
@@ -129,7 +128,7 @@ Exemplo de erro de validação:
 - O front insere texto com `textContent`, então o conteúdo vindo da API nunca vira HTML.
 - Use HTTPS ao publicar a aplicação para proteger a senha e o token durante o trânsito.
 
-O enunciado exige aprovação prévia do professor para as bibliotecas utilizadas; confirme a aprovação das dependências, inclusive PyJWT e Flask-Limiter.
+O enunciado exige aprovação prévia do professor para as bibliotecas utilizadas; confirme a aprovação das dependências, inclusive Flask-JWT-Extended e Flask-Limiter.
 
 ## Encerrar o banco
 
