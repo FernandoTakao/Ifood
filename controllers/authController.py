@@ -1,8 +1,6 @@
-from datetime import datetime, timedelta, timezone
-
-import jwt
 import bcrypt
-from flask import current_app, jsonify
+from flask import jsonify
+from flask_jwt_extended import create_access_token
 
 from controllers.validacao import ler_json
 from models.restaurantModel import buscar_restaurante_por_email
@@ -27,8 +25,5 @@ def fazer_login():
     if not senha_correta:
         return jsonify({"erro": "E-mail ou senha incorretos."}), 401
 
-    token = jwt.encode({
-        "restaurante_id": restaurante["id"],
-        "exp": datetime.now(timezone.utc) + timedelta(hours=1),
-    }, current_app.config["SECRET_KEY"], algorithm="HS256")
+    token = create_access_token(identity=str(restaurante["id"]))
     return jsonify({"token": token})
