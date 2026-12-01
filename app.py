@@ -8,15 +8,17 @@ from flask_limiter.util import get_remote_address
 from mysql.connector import Error as ErroMySQL
 
 import config
-from controllers.alimentoController import buscar_alimentos_controller
+from controllers.alimentoController import (
+    buscar_alimentos_controller,
+    buscar_alimentos_do_restaurante,
+    cadastrar_alimento,
+)
 from controllers.authController import (
     fazer_login,
 )
 from controllers.restaurantController import (
-    buscar_alimentos_do_restaurante,
     buscar_restaurante,
     buscar_restaurante_por_id_controller,
-    cadastrar_alimento,
     cadastrar_restaurante,
 )
 from controllers.validacao import ErroValidacao
