@@ -116,6 +116,7 @@ Exemplo de erro de validação:
 ## Segurança
 
 - Senhas guardadas só como hash (`bcrypt`), nunca em texto puro. O bcrypt aceita senhas de até 72 bytes em UTF-8.
+- Os campos de cadastro e login são validados com modelos Pydantic; cadastros inválidos recebem resposta JSON com mensagens por campo.
 - Todas as consultas SQL usam parâmetros (`%s`), o que evita SQL injection.
 - O cadastro de alimentos verifica o JWT (resposta `401`) e o ID do restaurante no token deve corresponder ao da rota (`403` em caso de divergência). O cadastro de restaurante é público para permitir a criação da conta.
 - O login retorna um JWT assinado, válido por uma hora. Envie-o nas rotas protegidas com `Authorization: Bearer <token>`.
@@ -126,9 +127,11 @@ Exemplo de erro de validação:
 - Login responde a mesma mensagem para e-mail ou senha errados.
 - Credenciais do banco e chave secreta ficam em variáveis de ambiente.
 - O front insere texto com `textContent`, então o conteúdo vindo da API nunca vira HTML.
+- O Flask-Talisman adiciona cabeçalhos de segurança, incluindo uma política CSP que limita os scripts à própria aplicação. O redirecionamento automático para HTTPS está desativado para executar localmente.
+- O front e a API usam a mesma origem. A API não libera CORS para outras origens; o Talisman configura cabeçalhos de segurança, não as permissões CORS.
 - Use HTTPS ao publicar a aplicação para proteger a senha e o token durante o trânsito.
 
-O enunciado exige aprovação prévia do professor para as bibliotecas utilizadas; confirme a aprovação das dependências, inclusive Flask-JWT-Extended e Flask-Limiter.
+O enunciado exige aprovação prévia do professor para as bibliotecas utilizadas; confirme a aprovação das dependências, inclusive Flask-JWT-Extended, Flask-Limiter e Flask-Talisman.
 
 ## Encerrar o banco
 

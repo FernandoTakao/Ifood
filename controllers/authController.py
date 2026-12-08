@@ -1,19 +1,20 @@
 import bcrypt
 from flask import jsonify
 from flask_jwt_extended import create_access_token
+from pydantic import ValidationError
 
-from controllers.validacao import ler_json
+from controllers.validacao import DadosLogin, ler_json
 from models.restaurantModel import buscar_restaurante_por_email
 
 
 def fazer_login():
-    dados = ler_json()
-    email = dados.get("email")
-    senha = dados.get("senha")
+    try:
+        dados = DadosLogin.model_validate(ler_json())
+    except ValidationError:
+        return jsonify({"erro": "E-mail ou senha incorretos."}), 401
 
-    restaurante = None
-    if isinstance(email, str) and isinstance(senha, str):
-        restaurante = buscar_restaurante_por_email(email.strip().lower())
+    senha = dados.senha
+    restaurante = buscar_restaurante_por_email(dados.email)
 
     # a mesma mensagem para e-mail ou senha errados, para não revelar quais e-mails existem
     if not restaurante or len(senha.encode("utf-8")) > 72:

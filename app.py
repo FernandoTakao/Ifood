@@ -5,6 +5,7 @@ from flask import Flask, jsonify, send_from_directory
 from flask_jwt_extended import JWTManager, get_jwt_identity, jwt_required
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
+from flask_talisman import Talisman
 from mysql.connector import Error as ErroMySQL
 
 import config
@@ -36,6 +37,7 @@ app.config.update(
 init_app(app)
 jwt = JWTManager(app)
 limiter = Limiter(get_remote_address, app=app, default_limits=["100 per minute"], storage_uri="memory://")
+Talisman(app, force_https=False)
 
 
 @jwt.unauthorized_loader
@@ -47,12 +49,6 @@ def token_invalido(_erro):
 @jwt.expired_token_loader
 def token_expirado(_cabecalho, _dados):
     return jsonify({"erro": "Token inválido, expirado ou ausente."}), 401
-
-
-@app.after_request
-def cabecalhos_de_seguranca(resposta):
-    resposta.headers["X-Content-Type-Options"] = "nosniff"
-    return resposta
 
 
 # ---------- erros sempre em JSON ----------
